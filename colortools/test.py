@@ -240,9 +240,11 @@ class ColorDjangoTestSuiteRunner(DjangoTestSuiteRunner):
             else:
                 databases = [DEFAULT_DB_ALIAS]
 
+            instance.atomics = {}
+
             for db in databases:
-                transaction.enter_transaction_management(using=db)
-                transaction.managed(True, using=db)
+                instance.atomics[db] = transaction.atomic(using=db)
+                instance.atomics[db].__enter__()
             disable_transaction_methods()
 
             from django.contrib.sites.models import Site
